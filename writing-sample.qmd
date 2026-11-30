@@ -2,7 +2,16 @@
 title: "Writing Sample"
 ---
 
-Two applied econometrics reports are available below.
+Two applied econometrics reports and one award-winning modeling paper are available below.
+
+
+## MCM 2025: Medals of Tomorrow - Predicting 2028 Olympic Medals
+
+**2025 Mathematical Contest in Modeling (MCM) | Problem C | Team Captain | Meritorious Winner (M Award)**
+
+This project develops a data-driven framework to forecast the medal table for the 2028 Los Angeles Olympic Games and examine factors behind national Olympic performance. Our team built a feature system covering historical performance, home advantage, athlete participation, and country-specific strengths across sports. We used LightGBM to predict gold and total medal counts, Bootstrap resampling to estimate prediction intervals, and logistic regression to identify countries with a chance of earning their first Olympic medal.
+
+We also used SHAP values to assess how different sports contribute to medal outcomes, Spearman rank correlation to examine the relationship between event programs and medal counts, and a directed network graph to study the impact of international coaching transfers (the "Great Coach Effect"). The paper includes sensitivity analysis and discusses strategic implications for Olympic medal competition.
 
 ## Case Study 1: Choosing an Email Campaign
 
