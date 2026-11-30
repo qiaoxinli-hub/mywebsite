@@ -4,7 +4,7 @@ title: ""
 
 ::::: columns
 ::: {.column width="35%"}
-![](images/profile.png){width="100%"}
+![](images/profile.jpg){width="100%"}
 :::
 
 ::: {.column width="65%"}
@@ -12,9 +12,9 @@ title: ""
 
 # Qiaoxin Li
 
-University of Pennsylvaina
+University of Pennsylvania
 
-Hi, I am Joanna. Welcome to my personal website!
+Hi, I am Qiaoxin. Welcome to my personal website!
 
 ### Quick Links
 
