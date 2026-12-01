@@ -9,9 +9,9 @@ Two applied econometrics reports and one award-winning modeling paper are availa
 
 **2025 Mathematical Contest in Modeling (MCM) | Problem C | Team Captain | Meritorious Winner (M Award)**
 
-This project develops a data-driven framework to forecast the medal table for the 2028 Los Angeles Olympic Games and examine factors behind national Olympic performance. Our team built a feature system covering historical performance, home advantage, athlete participation, and country-specific strengths across sports. We used LightGBM to predict gold and total medal counts, Bootstrap resampling to estimate prediction intervals, and logistic regression to identify countries with a chance of earning their first Olympic medal.
+As team captain, I led our team in forecasting gold and total medal counts for the 2028 Los Angeles Olympics. We combined historical results, host advantage, athlete participation, and sport-specific strengths in a LightGBM model, then used bootstrap resampling to estimate prediction intervals. Logistic regression estimated which countries might win their first Olympic medal. We also used SHAP values and Spearman correlations to examine how sports and event programs shape medal outcomes, and a directed network model to study how international coach transfers may affect medal distribution.
 
-We also used SHAP values to assess how different sports contribute to medal outcomes, Spearman rank correlation to examine the relationship between event programs and medal counts, and a directed network graph to study the impact of international coaching transfers (the "Great Coach Effect"). The paper includes sensitivity analysis and discusses strategic implications for Olympic medal competition.
+[Download the MCM 2025 paper (PDF)](files/MCM_2025.pdf){.btn .btn-outline-primary}
 
 ## Case Study 1: Choosing an Email Campaign
 

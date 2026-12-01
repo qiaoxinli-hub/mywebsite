@@ -1,5 +1,12 @@
 [
   {
+    "objectID": "writing-sample.html#mcm-2025-medals-of-tomorrow",
+    "href": "writing-sample.html#mcm-2025-medals-of-tomorrow",
+    "title": "Writing Sample",
+    "section": "MCM 2025: Medals of Tomorrow - Predicting 2028 Olympic Medals",
+    "text": "MCM 2025: Medals of Tomorrow - Predicting 2028 Olympic Medals\n2025 Mathematical Contest in Modeling (MCM) | Problem C | Team Captain | Meritorious Winner (M Award)\nAs team captain, I led our team in forecasting gold and total medal counts for the 2028 Los Angeles Olympics. We combined historical results, host advantage, athlete participation, and sport-specific strengths in a LightGBM model, then used bootstrap resampling to estimate prediction intervals. Logistic regression estimated which countries might win their first Olympic medal. We also used SHAP values and Spearman correlations to examine how sports and event programs shape medal outcomes, and a directed network model to study how international coach transfers may affect medal distribution.\nDownload the MCM 2025 paper (PDF)"
+  },
+  {
     "objectID": "writing-sample.html#case-study-2-allocating-early-credit-review",
     "href": "writing-sample.html#case-study-2-allocating-early-credit-review",
     "title": "Writing Sample",
@@ -18,7 +25,7 @@
     "href": "writing-sample.html",
     "title": "Writing Sample",
     "section": "",
-    "text": "Two applied econometrics reports are available below."
+    "text": "Two applied econometrics reports and one award-winning modeling paper are available below."
   },
   {
     "objectID": "resume.html",
