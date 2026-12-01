@@ -1,10 +1,10 @@
 [
   {
-    "objectID": "writing-sample.html#mcm-2025-medals-of-tomorrow",
-    "href": "writing-sample.html#mcm-2025-medals-of-tomorrow",
+    "objectID": "writing-sample.html#predicting-2028-olympic-medal-counts-by-country",
+    "href": "writing-sample.html#predicting-2028-olympic-medal-counts-by-country",
     "title": "Writing Sample",
-    "section": "MCM 2025: Medals of Tomorrow - Predicting 2028 Olympic Medals",
-    "text": "MCM 2025: Medals of Tomorrow - Predicting 2028 Olympic Medals\n2025 Mathematical Contest in Modeling (MCM) | Problem C | Team Captain | Meritorious Winner (M Award)\nAs team captain, I led our team in forecasting gold and total medal counts for the 2028 Los Angeles Olympics. We combined historical results, host advantage, athlete participation, and sport-specific strengths in a LightGBM model, then used bootstrap resampling to estimate prediction intervals. Logistic regression estimated which countries might win their first Olympic medal. We also used SHAP values and Spearman correlations to examine how sports and event programs shape medal outcomes, and a directed network model to study how international coach transfers may affect medal distribution.\nDownload the MCM 2025 paper (PDF)"
+    "section": "Predicting 2028 Olympic Medal Counts by Country",
+    "text": "Predicting 2028 Olympic Medal Counts by Country\n2025 Mathematical Contest in Modeling (MCM) | Problem C\nAs team captain, I led our team to receive the Meritorious Winner (M Award) in the 2025 Mathematical Contest in Modeling (MCM). We forecast gold and total medal counts for the 2028 Los Angeles Olympics using historical results, host advantage, athlete participation, and sport-specific strengths. LightGBM produced the forecasts, with bootstrap resampling used to estimate prediction intervals; logistic regression identified countries that could win their first Olympic medal. We also used SHAP, Spearman correlations, and a directed network model to examine sport contributions, event-program effects, and international coach transfers.\nDownload the MCM 2025 paper (PDF)"
   },
   {
     "objectID": "writing-sample.html#case-study-2-allocating-early-credit-review",
