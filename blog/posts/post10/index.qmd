@@ -1,5 +1,5 @@
 ---
-title: "Applied Machine Learning in Credit Default Prediction"
+title: "Machine Learning for Consumer Credit Default Prediction"
 date: 2026-12-04
 categories:
   - Machine Learning
@@ -9,13 +9,14 @@ categories:
 
 
 ![Front page](frontpage.jpg){width="800px"}
-## Introduction and Background
+
+## 1. Introduction and Background
 
 Harbor Bank wants to improve its credit review process by identifying accounts that are more likely to default in the following month. With limited review resources, the bank needs a reliable way to prioritize higher-risk accounts rather than treating every account equally.
 
 In this project, I use machine learning to predict next-month credit card defaults and compare two approaches: regularized logistic regression and XGBoost. Beyond predictive accuracy, I also examine which account characteristics are most informative and consider how the resulting predictions could support more effective credit risk screening.
 
-The analysis is based on Case Study 2 from my econometrics course. The dataset contains 12,000 accounts and includes information on credit utilization, repayment history. These variables provide a basis for examining how past repayment behavior and credit usage relate to future default risk.Demographic information are also included, such as sex, age, education, and marital status. Since these characteristics can raise fairness and compliance concerns in credit decisions, I exclude them from model training and reserve them for a separate subgroup audit.
+The analysis is based on Case Study 2 from my econometrics course. The dataset contains 12,000 accounts and includes information on credit utilization, repayment history. These variables provide a basis for examining how past repayment behavior and credit usage relate to future default risk.Demographic information are also included, such as sex, age, education, and marital status. Since these variables can raise fairness and compliance concerns in credit decisions, I exclude them from model training and reserve them for a separate subgroup audit.
 
 | Variable | Meaning |
 |:---|:---|
@@ -30,21 +31,22 @@ The analysis is based on Case Study 2 from my econometrics course. The dataset c
 | `payment_amount_m1–m6` | Payments made in the six preceding months, with m1 most recent. |
 | `default_next_month` | Outcome: 1 if the account defaulted in the following month; 0 otherwise. |
 
-## Explorationary Data Analysis
+## 2. Explorationary Data Analysis
 
-The portfolio contains 12,000 accounts, with an observed next-month default rate of 24.4%. I first checked the data quality. There were no missing values, duplicate account IDs, or fully duplicated rows. Credit limits, statement balances, and payment amounts were also non-negative. As shown in Figure 1, the dataset also showed strong correlations among monthly bill amounts and among monthly payment amounts, so the six monthly observations should not all be treated as independent signals.
+The portfolio contains 12,000 accounts, with an observed next-month default rate of 24.4%. I first checked the data quality. There were no missing values, duplicate account IDs, or fully duplicated rows. Credit limits, statement balances, and payment amounts were also non-negative. As shown in **Figure 1**, the dataset also showed strong correlations among monthly bill amounts and among monthly payment amounts, so the six monthly observations should not all be treated as independent signals.
 
-I also found that default risk is somewhat related to recent delinquency and credit limits.  As shown in Figure 2, the observed default rate increased from 1.98% for status −1 to 75.50% for status 4. Default rates also declined modestly across credit-limit quintiles, from 25.79% in the lowest quintile to 22.21% in the highest. The patterns motivate a transparent recent-delinquency benchmark and the inclusion of repayment-history features. 
+I also found that default risk is somewhat related to recent delinquency and credit limits.  As shown in **Figure 2**, the observed default rate increased from 1.98% for status −1 to 75.50% for status 4. Default rates also declined modestly across credit-limit quintiles, from 25.79% in the lowest quintile to 22.21% in the highest. The patterns motivate a transparent recent-delinquency benchmark and the inclusion of repayment-history features. 
 
 ![Figure 1](EDA1.png){width="1100px"}
 
 
 ![Figure 2](EDA2.png){width="1100px"}
-## Feature Engineering
+
+## 3. Feature Engineering
 
 Before fitting the models, I kept the original credit-limit, repayment-status, statement-balance, and payment variables, and created several additional features from the six-month history.
 
-For repayment behavior, I constructed two summary variables. status_mean_positive_delay measures the average repayment status across months with a positive delay, while status_count_ge2 counts how many months had a repayment status of 2 or higher.
+For repayment behavior, I constructed two summary variables. `status_mean_positive_delay` measures the average repayment status across months with a positive delay, while `status_count_ge2` counts how many months had a repayment status of 2 or higher.
 
 For credit usage, I created ratios that compare balances and payments with the approved credit limit. I also applied a logarithmic transformation to the credit limit to reduce the influence of very large values.
 
@@ -64,19 +66,20 @@ These transformations allow the models to consider not only how much a customer 
 
 As a simple benchmark, I use the latest repayment status to flag potentially high-risk accounts. The rule is:
 
-[
-E_i =
-\begin{cases}
-1, & \text{if payment_status_m1}_i \geq 2,\
+$$
+E_i = 
+\begin{cases} 
+1, & \text{if payment\_status\_m1}_{i} \geq 2, \\
 0, & \text{otherwise.}
 \end{cases}
-]
+$$
+
 
 In other words, an account is flagged if its most recent repayment status is 2 or higher. 
 
 As for machine learning models, I then compare two classification models. one is **Regularized Logistic Regression Model**, which can estimate default probabilities by using a linear combination of the predictors. Another is **XGBoost Model**,a gradient-boosted tree model that can capture nonlinear relationships and interactions among variables. I chose these two models because they offer different advantages. Logistic regression is relatively easy to interpret, while XGBoost is more flexible in capturing complex patterns.
 
-## Training and Hyperparameter Tuning
+## 4. Training and Hyperparameter Tuning
 
 To evaluate the models fairly, I split the data into training, validation, and test sets using stratified sampling. The final split is 60% for training (7,200 accounts), 20% for validation (2,400 accounts), and 20% for testing (2,400 accounts). This keeps the default rate consistent across the three samples.
 
@@ -90,7 +93,7 @@ The search uses cross-validation ROC-AUC as its objective and relies only on the
 
 I also select a separate classification threshold for each model by maximizing validation F1, rather than automatically using the default 0.5 threshold. This allows the final classification rule to reflect the balance between precision and recall.
 
-## Feature Selection using SHAP
+## 5. Feature Selection using SHAP
 
 Afterwards, I used SHAP values to screen the 26 candidate predictors and identify the most informative features. I ranked the predictors by their mean absolute SHAP values and retained the top 20 features, which together accounted for 95.73% of the total normalized importance in the screening results.
 
@@ -108,8 +111,10 @@ As shown in Figure 3 and Figure 4, the SHAP analysis provides a closer look at h
 
 
 ![Figure 3](SHAP.png)
+
 ![Figure 4](SHAPRANK.png)
-## Out-of-Sample Model Performance
+
+## 6. Out-of-Sample Model Performance
 
 After selecting the models using validation data, I evaluated their performance on the held-out test set of 2,400 accounts.
 
@@ -127,7 +132,7 @@ The test results are shown below.
 ![Figure 5](TestPerformance.png)
 
 
-## Conclusion
+## 7. Conclusion
 
 The results show that both machine learning models outperform the simple repayment-status benchmark in predicting next-month defaults. However, **Logistic Regression and XGBoost deliver very similar out-of-sample performance, with ROC-AUC scores of 0.8783 and 0.8778, respectively**.
 

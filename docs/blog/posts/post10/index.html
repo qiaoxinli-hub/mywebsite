@@ -8,7 +8,7 @@
 
 <meta name="dcterms.date" content="2026-12-04">
 
-<title>Applied Machine Learning in Credit Default Prediction – Student Name</title>
+<title>Machine Learning for Consumer Credit Default Prediction – Qiaoxin Li</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -113,7 +113,7 @@ window.Quarto = {
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../../../index.html">
-    <span class="navbar-title">Student Name</span>
+    <span class="navbar-title">Qiaoxin Li</span>
     </a>
   </div>
             <div id="quarto-search" class="" title="Search"></div>
@@ -159,7 +159,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Applied Machine Learning in Credit Default Prediction</h1>
+<h1 class="title">Machine Learning for Consumer Credit Default Prediction</h1>
   <div class="quarto-categories">
     <div class="quarto-category">Machine Learning</div>
     <div class="quarto-category">Credit Risk Assessment</div>
@@ -187,10 +187,17 @@ window.Quarto = {
 </header>
 
 
-<p><img src="frontpage.jpg" class="img-fluid" width="800" alt="Front page"> ## Introduction and Background</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="frontpage.jpg" class="img-fluid figure-img" width="800"></p>
+<figcaption>Front page</figcaption>
+</figure>
+</div>
+<section id="introduction-and-background" class="level2">
+<h2 class="anchored" data-anchor-id="introduction-and-background">1. Introduction and Background</h2>
 <p>Harbor Bank wants to improve its credit review process by identifying accounts that are more likely to default in the following month. With limited review resources, the bank needs a reliable way to prioritize higher-risk accounts rather than treating every account equally.</p>
 <p>In this project, I use machine learning to predict next-month credit card defaults and compare two approaches: regularized logistic regression and XGBoost. Beyond predictive accuracy, I also examine which account characteristics are most informative and consider how the resulting predictions could support more effective credit risk screening.</p>
-<p>The analysis is based on Case Study 2 from my econometrics course. The dataset contains 12,000 accounts and includes information on credit utilization, repayment history. These variables provide a basis for examining how past repayment behavior and credit usage relate to future default risk.Demographic information are also included, such as sex, age, education, and marital status. Since these characteristics can raise fairness and compliance concerns in credit decisions, I exclude them from model training and reserve them for a separate subgroup audit.</p>
+<p>The analysis is based on Case Study 2 from my econometrics course. The dataset contains 12,000 accounts and includes information on credit utilization, repayment history. These variables provide a basis for examining how past repayment behavior and credit usage relate to future default risk.Demographic information are also included, such as sex, age, education, and marital status. Since these variables can raise fairness and compliance concerns in credit decisions, I exclude them from model training and reserve them for a separate subgroup audit.</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -245,19 +252,28 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</section>
 <section id="explorationary-data-analysis" class="level2">
-<h2 class="anchored" data-anchor-id="explorationary-data-analysis">Explorationary Data Analysis</h2>
-<p>The portfolio contains 12,000 accounts, with an observed next-month default rate of 24.4%. I first checked the data quality. There were no missing values, duplicate account IDs, or fully duplicated rows. Credit limits, statement balances, and payment amounts were also non-negative. As shown in Figure 1, the dataset also showed strong correlations among monthly bill amounts and among monthly payment amounts, so the six monthly observations should not all be treated as independent signals.</p>
-<p>I also found that default risk is somewhat related to recent delinquency and credit limits. As shown in Figure 2, the observed default rate increased from 1.98% for status −1 to 75.50% for status 4. Default rates also declined modestly across credit-limit quintiles, from 25.79% in the lowest quintile to 22.21% in the highest. The patterns motivate a transparent recent-delinquency benchmark and the inclusion of repayment-history features.</p>
+<h2 class="anchored" data-anchor-id="explorationary-data-analysis">2. Explorationary Data Analysis</h2>
+<p>The portfolio contains 12,000 accounts, with an observed next-month default rate of 24.4%. I first checked the data quality. There were no missing values, duplicate account IDs, or fully duplicated rows. Credit limits, statement balances, and payment amounts were also non-negative. As shown in <strong>Figure 1</strong>, the dataset also showed strong correlations among monthly bill amounts and among monthly payment amounts, so the six monthly observations should not all be treated as independent signals.</p>
+<p>I also found that default risk is somewhat related to recent delinquency and credit limits. As shown in <strong>Figure 2</strong>, the observed default rate increased from 1.98% for status −1 to 75.50% for status 4. Default rates also declined modestly across credit-limit quintiles, from 25.79% in the lowest quintile to 22.21% in the highest. The patterns motivate a transparent recent-delinquency benchmark and the inclusion of repayment-history features.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="EDA1.png" class="img-fluid figure-img" width="1100"></p>
 <figcaption>Figure 1</figcaption>
 </figure>
 </div>
-<p><img src="EDA2.png" class="img-fluid" width="1100" alt="Figure 2"> ## Feature Engineering</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="EDA2.png" class="img-fluid figure-img" width="1100"></p>
+<figcaption>Figure 2</figcaption>
+</figure>
+</div>
+</section>
+<section id="feature-engineering" class="level2">
+<h2 class="anchored" data-anchor-id="feature-engineering">3. Feature Engineering</h2>
 <p>Before fitting the models, I kept the original credit-limit, repayment-status, statement-balance, and payment variables, and created several additional features from the six-month history.</p>
-<p>For repayment behavior, I constructed two summary variables. status_mean_positive_delay measures the average repayment status across months with a positive delay, while status_count_ge2 counts how many months had a repayment status of 2 or higher.</p>
+<p>For repayment behavior, I constructed two summary variables. <code>status_mean_positive_delay</code> measures the average repayment status across months with a positive delay, while <code>status_count_ge2</code> counts how many months had a repayment status of 2 or higher.</p>
 <p>For credit usage, I created ratios that compare balances and payments with the approved credit limit. I also applied a logarithmic transformation to the credit limit to reduce the influence of very large values.</p>
 <p>The new features are summarized below.</p>
 <table class="caption-top table">
@@ -304,12 +320,18 @@ window.Quarto = {
 </table>
 <p>These transformations allow the models to consider not only how much a customer owes or pays, but also how these amounts compare with the credit available to them.</p>
 <p>As a simple benchmark, I use the latest repayment status to flag potentially high-risk accounts. The rule is:</p>
-<p>[ E_i = ]</p>
+<p><span class="math display">\[
+E_i =
+\begin{cases}
+1, &amp; \text{if payment\_status\_m1}_{i} \geq 2, \\
+0, &amp; \text{otherwise.}
+\end{cases}
+\]</span></p>
 <p>In other words, an account is flagged if its most recent repayment status is 2 or higher.</p>
 <p>As for machine learning models, I then compare two classification models. one is <strong>Regularized Logistic Regression Model</strong>, which can estimate default probabilities by using a linear combination of the predictors. Another is <strong>XGBoost Model</strong>,a gradient-boosted tree model that can capture nonlinear relationships and interactions among variables. I chose these two models because they offer different advantages. Logistic regression is relatively easy to interpret, while XGBoost is more flexible in capturing complex patterns.</p>
 </section>
 <section id="training-and-hyperparameter-tuning" class="level2">
-<h2 class="anchored" data-anchor-id="training-and-hyperparameter-tuning">Training and Hyperparameter Tuning</h2>
+<h2 class="anchored" data-anchor-id="training-and-hyperparameter-tuning">4. Training and Hyperparameter Tuning</h2>
 <p>To evaluate the models fairly, I split the data into training, validation, and test sets using stratified sampling. The final split is 60% for training (7,200 accounts), 20% for validation (2,400 accounts), and 20% for testing (2,400 accounts). This keeps the default rate consistent across the three samples.</p>
 <p>Within the training set, I use three-fold stratified cross-validation to evaluate different hyperparameter combinations.</p>
 <p>Preprocessing is included in each model pipeline. Numeric variables are imputed using their median values and standardized, while categorical variables are imputed using their most frequent values and one-hot encoded. These steps are fitted within each training fold, so information from validation and test data does not enter the training process.</p>
@@ -318,7 +340,7 @@ window.Quarto = {
 <p>I also select a separate classification threshold for each model by maximizing validation F1, rather than automatically using the default 0.5 threshold. This allows the final classification rule to reflect the balance between precision and recall.</p>
 </section>
 <section id="feature-selection-using-shap" class="level2">
-<h2 class="anchored" data-anchor-id="feature-selection-using-shap">Feature Selection using SHAP</h2>
+<h2 class="anchored" data-anchor-id="feature-selection-using-shap">5. Feature Selection using SHAP</h2>
 <p>Afterwards, I used SHAP values to screen the 26 candidate predictors and identify the most informative features. I ranked the predictors by their mean absolute SHAP values and retained the top 20 features, which together accounted for 95.73% of the total normalized importance in the screening results.</p>
 <p><strong>SHAP (SHapley Additive exPlanations)</strong> measures how much each feature contributes to an individual prediction relative to a baseline prediction. The general decomposition is:</p>
 <p><span class="math display">\[
@@ -327,7 +349,21 @@ f(x_i) = \phi_0 + \sum_{j=1}^{p}\phi_{ij}
 <p>Here, (<span class="math inline">\(f(x_i)\)</span>) is the model output for account (<span class="math inline">\(i\)</span>), (<span class="math inline">\(\phi_0\)</span>) is the baseline output, and (<span class="math inline">\(\phi_{ij}\)</span>) represents the contribution of feature (<span class="math inline">\(j\)</span>) to that account’s prediction.</p>
 <p>For the XGBoost model, these contributions are expressed in log-odds units. A positive SHAP value pushes the predicted default risk higher, while a negative value pushes it lower. I use mean absolute SHAP values to summarize the overall importance of each feature across accounts.</p>
 <p>As shown in Figure 3 and Figure 4, the SHAP analysis provides a closer look at how the selected model uses repayment history and credit usage when estimating default risk. The number of months with a repayment status of 2 or higher (<code>status_count_ge2</code>) ranks as the most influential feature, with a mean absolute SHAP value of <strong>0.782</strong>. The latest repayment status (<code>payment_status_m1</code>) follows at <strong>0.476</strong>. Other informative features include the average positive repayment delay over the previous six months and the average payment-to-limit ratio.</p>
-<p><img src="SHAP.png" class="img-fluid" alt="Figure 3"> <img src="SHAPRANK.png" class="img-fluid" alt="Figure 4"> ## Out-of-Sample Model Performance</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="SHAP.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 3</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="SHAPRANK.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 4</figcaption>
+</figure>
+</div>
+</section>
+<section id="out-of-sample-model-performance" class="level2">
+<h2 class="anchored" data-anchor-id="out-of-sample-model-performance">6. Out-of-Sample Model Performance</h2>
 <p>After selecting the models using validation data, I evaluated their performance on the held-out test set of 2,400 accounts.</p>
 <p>I use four evaluation metrics. ROC-AUC measures how well a model ranks accounts by default risk. PR-AUC focuses on its ability to identify the default class, which is particularly useful when the target classes are imbalanced. Brier Score and Log Loss measure the quality of predicted probabilities, with lower values indicating better performance.</p>
 <p>The test results are shown below.</p>
@@ -373,7 +409,7 @@ f(x_i) = \phi_0 + \sum_{j=1}^{p}\phi_{ij}
 </div>
 </section>
 <section id="conclusion" class="level2">
-<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<h2 class="anchored" data-anchor-id="conclusion">7. Conclusion</h2>
 <p>The results show that both machine learning models outperform the simple repayment-status benchmark in predicting next-month defaults. However, <strong>Logistic Regression and XGBoost deliver very similar out-of-sample performance, with ROC-AUC scores of 0.8783 and 0.8778, respectively</strong>.</p>
 <p>Although XGBoost can capture more complex nonlinear relationships, it doesn’t provide a meaningful improvement over Logistic Regression in this dataset. <strong>Logistic Regression slightly outperforms XGBoost across all four evaluation metrics, while also offering a simpler and more transparent modeling framework</strong>.</p>
 <p>For Harbor Bank, <strong>I would favor Logistic Regression as the starting point for credit risk screening</strong>. When predictive performance is nearly identical, interpretability, ease of monitoring, and model governance become important considerations.</p>
@@ -789,7 +825,7 @@ f(x_i) = \phi_0 + \sum_{j=1}^{p}\phi_{ij}
 <p><img src="../../..\images/UniversityofPennsylvania_FullLogo_RGB.png" class="img-fluid" width="100"></p>
 </div>   
     <div class="nav-footer-center">
-<p>© 2026 Student Name</p>
+<p>© 2026 Qiaoxin Li</p>
 </div>
     <div class="nav-footer-right">
       &nbsp;
