@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-12-04">
+
+<title>Applied Machine Learning in Credit Default Prediction – Student Name</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-6b423f165eeea3787de40cb4f8e821c3.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../styles.css">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Student Name</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../bio.html"> 
+<span class="menu-text">About Me</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../resume.html"> 
+<span class="menu-text">Resume</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../writing-sample.html"> 
+<span class="menu-text">Writing Sample</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../blog/index.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Applied Machine Learning in Credit Default Prediction</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">Machine Learning</div>
+    <div class="quarto-category">Credit Risk Assessment</div>
+    <div class="quarto-category">Prediction Modeling</div>
+  </div>
+  </div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 4, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><img src="frontpage.jpg" class="img-fluid" width="800" alt="Front page"> ## Introduction and Background</p>
+<p>Harbor Bank wants to improve its credit review process by identifying accounts that are more likely to default in the following month. With limited review resources, the bank needs a reliable way to prioritize higher-risk accounts rather than treating every account equally.</p>
+<p>In this project, I use machine learning to predict next-month credit card defaults and compare two approaches: regularized logistic regression and XGBoost. Beyond predictive accuracy, I also examine which account characteristics are most informative and consider how the resulting predictions could support more effective credit risk screening.</p>
+<p>The analysis is based on Case Study 2 from my econometrics course. The dataset contains 12,000 accounts and includes information on credit utilization, repayment history. These variables provide a basis for examining how past repayment behavior and credit usage relate to future default risk.Demographic information are also included, such as sex, age, education, and marital status. Since these characteristics can raise fairness and compliance concerns in credit decisions, I exclude them from model training and reserve them for a separate subgroup audit.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>account_id</code></td>
+<td style="text-align: left;">Anonymous account identifier. One row corresponds to one account.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>credit_limit</code></td>
+<td style="text-align: left;">Current approved credit limit. Available before the decision.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>sex</code></td>
+<td style="text-align: left;">Demographic attribute included for governance analysis. Treat its use in scoring as a policy decision.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>education</code></td>
+<td style="text-align: left;">Reported education category. Demographic/governance variable.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>marital_status</code></td>
+<td style="text-align: left;">Reported marital-status category. Demographic/governance variable.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>age</code></td>
+<td style="text-align: left;">Account-holder age in years. Available before the decision; may require governance review.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>payment_status_m1–m6</code></td>
+<td style="text-align: left;">Repayment status for the six preceding months, with m1 most recent. -1 indicates paid duly; 0 indicates current; positive values indicate months of delay.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>bill_amount_m1–m6</code></td>
+<td style="text-align: left;">Monthly statement balances for the six preceding months, with m1 most recent.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>payment_amount_m1–m6</code></td>
+<td style="text-align: left;">Payments made in the six preceding months, with m1 most recent.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>default_next_month</code></td>
+<td style="text-align: left;">Outcome: 1 if the account defaulted in the following month; 0 otherwise.</td>
+</tr>
+</tbody>
+</table>
+<section id="explorationary-data-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="explorationary-data-analysis">Explorationary Data Analysis</h2>
+<p>The portfolio contains 12,000 accounts, with an observed next-month default rate of 24.4%. I first checked the data quality. There were no missing values, duplicate account IDs, or fully duplicated rows. Credit limits, statement balances, and payment amounts were also non-negative. As shown in Figure 1, the dataset also showed strong correlations among monthly bill amounts and among monthly payment amounts, so the six monthly observations should not all be treated as independent signals.</p>
+<p>I also found that default risk is somewhat related to recent delinquency and credit limits. As shown in Figure 2, the observed default rate increased from 1.98% for status −1 to 75.50% for status 4. Default rates also declined modestly across credit-limit quintiles, from 25.79% in the lowest quintile to 22.21% in the highest. The patterns motivate a transparent recent-delinquency benchmark and the inclusion of repayment-history features.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="EDA1.png" class="img-fluid figure-img" width="1100"></p>
+<figcaption>Figure 1</figcaption>
+</figure>
+</div>
+<p><img src="EDA2.png" class="img-fluid" width="1100" alt="Figure 2"> ## Feature Engineering</p>
+<p>Before fitting the models, I kept the original credit-limit, repayment-status, statement-balance, and payment variables, and created several additional features from the six-month history.</p>
+<p>For repayment behavior, I constructed two summary variables. status_mean_positive_delay measures the average repayment status across months with a positive delay, while status_count_ge2 counts how many months had a repayment status of 2 or higher.</p>
+<p>For credit usage, I created ratios that compare balances and payments with the approved credit limit. I also applied a logarithmic transformation to the credit limit to reduce the influence of very large values.</p>
+<p>The new features are summarized below.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Feature</th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>status_mean_positive_delay</code></td>
+<td style="text-align: left;">Average repayment status across the months with a positive status value over the previous six months. Set to 0 if there are no positive values.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>status_count_ge2</code></td>
+<td style="text-align: left;">Number of months in the previous six months with a repayment status of 2 or higher.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>log_credit_limit</code></td>
+<td style="text-align: left;"><code>log(1 + credit_limit)</code>, after setting negative credit limits to 0.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>latest_balance_limit</code></td>
+<td style="text-align: left;">Latest monthly statement balance divided by the credit limit.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>latest_payment_limit</code></td>
+<td style="text-align: left;">Latest monthly payment amount divided by the credit limit.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>mean_balance_limit_6m</code></td>
+<td style="text-align: left;">Average statement balance over the previous six months divided by the credit limit.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>mean_payment_limit_6m</code></td>
+<td style="text-align: left;">Average payment amount over the previous six months divided by the credit limit.</td>
+</tr>
+</tbody>
+</table>
+<p>These transformations allow the models to consider not only how much a customer owes or pays, but also how these amounts compare with the credit available to them.</p>
+<p>As a simple benchmark, I use the latest repayment status to flag potentially high-risk accounts. The rule is:</p>
+<p>[ E_i = ]</p>
+<p>In other words, an account is flagged if its most recent repayment status is 2 or higher.</p>
+<p>As for machine learning models, I then compare two classification models. one is <strong>Regularized Logistic Regression Model</strong>, which can estimate default probabilities by using a linear combination of the predictors. Another is <strong>XGBoost Model</strong>,a gradient-boosted tree model that can capture nonlinear relationships and interactions among variables. I chose these two models because they offer different advantages. Logistic regression is relatively easy to interpret, while XGBoost is more flexible in capturing complex patterns.</p>
+</section>
+<section id="training-and-hyperparameter-tuning" class="level2">
+<h2 class="anchored" data-anchor-id="training-and-hyperparameter-tuning">Training and Hyperparameter Tuning</h2>
+<p>To evaluate the models fairly, I split the data into training, validation, and test sets using stratified sampling. The final split is 60% for training (7,200 accounts), 20% for validation (2,400 accounts), and 20% for testing (2,400 accounts). This keeps the default rate consistent across the three samples.</p>
+<p>Within the training set, I use three-fold stratified cross-validation to evaluate different hyperparameter combinations.</p>
+<p>Preprocessing is included in each model pipeline. Numeric variables are imputed using their median values and standardized, while categorical variables are imputed using their most frequent values and one-hot encoded. These steps are fitted within each training fold, so information from validation and test data does not enter the training process.</p>
+<p>For hyperparameter tuning, I use Bayesian optimization with a Gaussian Process surrogate and Expected Improvement. Each model goes through 15 evaluations. The first six configurations are selected randomly; the remaining nine are guided by the Gaussian Process, which uses previous results to identify promising parameter combinations.</p>
+<p>The search uses cross-validation ROC-AUC as its objective and relies only on the training data. I then fit both models using their selected hyperparameters and compare them on the validation set.</p>
+<p>I also select a separate classification threshold for each model by maximizing validation F1, rather than automatically using the default 0.5 threshold. This allows the final classification rule to reflect the balance between precision and recall.</p>
+</section>
+<section id="feature-selection-using-shap" class="level2">
+<h2 class="anchored" data-anchor-id="feature-selection-using-shap">Feature Selection using SHAP</h2>
+<p>Afterwards, I used SHAP values to screen the 26 candidate predictors and identify the most informative features. I ranked the predictors by their mean absolute SHAP values and retained the top 20 features, which together accounted for 95.73% of the total normalized importance in the screening results.</p>
+<p><strong>SHAP (SHapley Additive exPlanations)</strong> measures how much each feature contributes to an individual prediction relative to a baseline prediction. The general decomposition is:</p>
+<p><span class="math display">\[
+f(x_i) = \phi_0 + \sum_{j=1}^{p}\phi_{ij}
+\]</span></p>
+<p>Here, (<span class="math inline">\(f(x_i)\)</span>) is the model output for account (<span class="math inline">\(i\)</span>), (<span class="math inline">\(\phi_0\)</span>) is the baseline output, and (<span class="math inline">\(\phi_{ij}\)</span>) represents the contribution of feature (<span class="math inline">\(j\)</span>) to that account’s prediction.</p>
+<p>For the XGBoost model, these contributions are expressed in log-odds units. A positive SHAP value pushes the predicted default risk higher, while a negative value pushes it lower. I use mean absolute SHAP values to summarize the overall importance of each feature across accounts.</p>
+<p>As shown in Figure 3 and Figure 4, the SHAP analysis provides a closer look at how the selected model uses repayment history and credit usage when estimating default risk. The number of months with a repayment status of 2 or higher (<code>status_count_ge2</code>) ranks as the most influential feature, with a mean absolute SHAP value of <strong>0.782</strong>. The latest repayment status (<code>payment_status_m1</code>) follows at <strong>0.476</strong>. Other informative features include the average positive repayment delay over the previous six months and the average payment-to-limit ratio.</p>
+<p><img src="SHAP.png" class="img-fluid" alt="Figure 3"> <img src="SHAPRANK.png" class="img-fluid" alt="Figure 4"> ## Out-of-Sample Model Performance</p>
+<p>After selecting the models using validation data, I evaluated their performance on the held-out test set of 2,400 accounts.</p>
+<p>I use four evaluation metrics. ROC-AUC measures how well a model ranks accounts by default risk. PR-AUC focuses on its ability to identify the default class, which is particularly useful when the target classes are imbalanced. Brier Score and Log Loss measure the quality of predicted probabilities, with lower values indicating better performance.</p>
+<p>The test results are shown below.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">ROC-AUC</th>
+<th style="text-align: right;">PR-AUC</th>
+<th style="text-align: right;">Brier Score</th>
+<th style="text-align: right;">Log Loss</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Logistic Regression</td>
+<td style="text-align: right;">0.8783</td>
+<td style="text-align: right;">0.6872</td>
+<td style="text-align: right;">0.1129</td>
+<td style="text-align: right;">0.3616</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">XGBoost</td>
+<td style="text-align: right;">0.8778</td>
+<td style="text-align: right;">0.6855</td>
+<td style="text-align: right;">0.1137</td>
+<td style="text-align: right;">0.3628</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Repayment status rule</td>
+<td style="text-align: right;">0.7946</td>
+<td style="text-align: right;">0.4768</td>
+<td style="text-align: right;">N/A</td>
+<td style="text-align: right;">N/A</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="TestPerformance.png" class="img-fluid figure-img"></p>
+<figcaption>Figure 5</figcaption>
+</figure>
+</div>
+</section>
+<section id="conclusion" class="level2">
+<h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
+<p>The results show that both machine learning models outperform the simple repayment-status benchmark in predicting next-month defaults. However, <strong>Logistic Regression and XGBoost deliver very similar out-of-sample performance, with ROC-AUC scores of 0.8783 and 0.8778, respectively</strong>.</p>
+<p>Although XGBoost can capture more complex nonlinear relationships, it doesn’t provide a meaningful improvement over Logistic Regression in this dataset. <strong>Logistic Regression slightly outperforms XGBoost across all four evaluation metrics, while also offering a simpler and more transparent modeling framework</strong>.</p>
+<p>For Harbor Bank, <strong>I would favor Logistic Regression as the starting point for credit risk screening</strong>. When predictive performance is nearly identical, interpretability, ease of monitoring, and model governance become important considerations.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p><img src="../../..\images/UniversityofPennsylvania_FullLogo_RGB.png" class="img-fluid" width="100"></p>
+</div>   
+    <div class="nav-footer-center">
+<p>© 2026 Student Name</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
