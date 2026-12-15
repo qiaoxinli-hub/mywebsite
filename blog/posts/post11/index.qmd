@@ -1,0 +1,152 @@
+---
+title: "The Macroeconomic Effects of the Federal Reserve's 2022–2023 Tightening Cycle"
+date: 2026-12-14
+categories:
+  - Macroeconomics
+  - Bayesian Structural Vector Autoregression (SVAR)
+  - Markov Chain Monte Carlo (MCMC)
+---
+
+---
+
+![Front page](frontpage.jpg){width="1000px"}
+
+## 1. Introduction
+
+In 2022, the Federal Reserve moved quickly to bring inflation under control. It raised the federal funds target range seven times, for a total increase of 425 basis points. The range went from 0–0.25% at the start of the year to 4.25–4.50% in December. The tightening continued in 2023: four more increases brought the target range to 5.25–5.50% in July, where it remained through the end of that year ([Federal Reserve, target rate history](https://www.federalreserve.gov/FOMC/fundsrate.htm)).
+
+Higher interest rates make borrowing more expensive. In theory, that can slow household spending and business investment, cool production and hiring, and eventually ease inflation. But these effects do not occur at the same time. Some may appear quickly, while others take months to work through the economy.
+
+Therefore, I studied how the contractionary monetary policy shock is transmitted across five U.S. macroeconomic variables in this project, including **inflation**, **industrial production growth**, **unemployment rate**, **the federal funds rate**, and **the 10-year Treasury yield**. The dataset I used covers December 2021 through December 2024. The year 2021 provides a pre-tightening reference point and 2022-2024 captures the tightening period and the adjustment that followed.
+
+One thing to notice throughout the analysis is that, the model identifies the response to an **unexpected, one-standard-deviation monetary policy shock** under a set of structural assumptions. It doesn't directly estimate the total causal effect of every rate increase made during 2022–2023. Also, the actual policy path reflected the Federal Reserve's response to inflation and other economic information.
+
+## 2. What the data show
+
+I use five monthly series from the FRED database. CPI and industrial production are expressed as annualized monthly log changes, while the unemployment rate and interest rates remain in levels.
+
+| Variable | FRED series | Transformation | Interpretation |
+|---|---|---|---|
+| Inflation | `CPIAUCSL` | \(1200\times\Delta\log(CPI)\) | Annualized monthly CPI inflation, percent |
+| Industrial production growth | `INDPRO` | \(1200\times\Delta\log(INDPRO)\) | Annualized monthly industrial production growth, percent |
+| Unemployment | `UNRATE` | Level | Unemployment rate, percent |
+| Federal funds rate | `FEDFUNDS` | Level | Effective federal funds rate, percent |
+| 10-year Treasury yield | `DGS10` | Monthly average, level | Long-term Treasury yield, percent |
+
+The reason why I am doing this is that the log-change transformation can remove the upward trend in the CPI and industrial production indexes, making their month-to-month changes easier to compare. Also, Multiplying by 1,200 expresses those monthly changes at an annualized rate. **However, this isn't the same as the more familiar 12-month inflation rate, since annualized monthly inflation and production growth can be quite volatile.**
+
+Given that the 10-year Treasury series is reported daily, so I convert it to monthly averages before combining it with the other data. It is not available for every month at the beginning of 2021. I leave those observations missing rather than fill them in. The descriptive figure therefore shows the available 2021 observations, while the five-variable VAR uses the complete common sample from January 2022 through December 2024.
+
+
+![Figure 1](fig1.png){width="1000px"}
+
+Figure 1 shows the monthly movements in the five macroeconomic variables from 2021 to 2024. The shaded area marks the main tightening period, from **March 2022 through July 2023**.
+
+The most striking change is in the federal funds rate. It remained close to zero through 2021 and early 2022, then **rose rapidly after the Fed began tightening, reaching just above 5% by mid-2023**. It stayed near that level through much of 2024 before declining toward the end of the year. **Inflation also declined during the the main tightening period**. Since the measure annualizes each month's price change, short-lived spikes can appear large. Industrial production growth moved between positive and negative rates throughout the period, but with no clear downward trend during the tightening cycle.
+
+The unemployment rate fell from about 6.4% in early 2021 to around 3.5% by 2022, and **remained relatively low during much of the tightening period before gradually rising through 2023 and 2024**. Meanwhile, the 10-year Treasury yield increased from about 1.5% in 2021 to above 4% in 2022, staying relatively high through the end of the sample.
+
+Overall, the figure shows how these variables evolved during the tightening cycle, but it didn't tell us whether their movements were caused by Fed rate increases or by other economic forces. To separate these effects and trace the dynamic impact of a monetary policy shock, I turn to a structural VAR model.
+
+## From a reduced-form VAR to a structural shock
+
+A vector autoregression (VAR) is useful here because these variables influence one another over time. For example, inflation can affect the Fed's policy decisions, interest rates can affect production and hiring, and changes in economic activity can feed back into inflation. A VAR captures these interactions by letting each variable depend on its own past values and the past values of all the other variables.
+
+The reduced-form VAR can be written as:
+
+$$
+y_t=c+A_1y_{t-1}+\cdots+A_py_{t-p}+u_t,
+$$
+
+Here \(y_t\) contains the five variables and \(u_t\)represents unexpected movements that are not explained by their past values.
+
+The problem is that these unexpected movements can be correlated within the same month. For example, an unexpected increase in the federal funds rate might reflect a deliberate policy tightening, but it might also reflect the Fed responding to new information about inflation or economic activity.
+
+This distinction matters for the 2022–2023 episode. The Fed raised rates because inflation was high, while those same rate increases may have affected inflation and economic activity later on. A reduced-form VAR can describe these movements, but it cannot separate a monetary policy shock from other economic shocks on its own.
+
+**To give the policy-rate innovation a structural interpretation, I impose additional restrictions using a Cholesky decomposition**.
+
+
+I identify the structural shocks using a recursive decomposition of the reduced-form covariance matrix:
+
+$$
+\Sigma=PP',
+$$
+
+where \(P\) is the lower-triangular Cholesky factor. This maps the correlated reduced-form innovations into mutually uncorrelated structural shocks with unit variance.
+
+The variables are ordered as follows:
+
+1. CPI inflation
+2. Industrial production growth
+3. Unemployment
+4. Effective federal funds rate
+5. 10-year Treasury yield
+
+This ordering imposes assumptions about how quickly variables can respond to one another. Within the same month, inflation, industrial production growth, and unemployment cannot respond immediately to a monetary policy shock. The federal funds rate can respond immediately to unexpected movements in those first three variables, while the 10-year Treasury yield can respond to all four variables before it.
+
+The fourth structural shock is therefore interpreted as the monetary policy shock. A positive shock represents an unexpected tightening.
+
+The shock is normalized to have a variance of one. Its initial impact on the federal funds rate is determined by the estimated Cholesky factor. It is not a mechanically imposed 25-basis-point increase, nor does it represent the full 425-basis-point increase during 2022.
+
+These restrictions provide a clear baseline for the analysis, but they are assumptions rather than facts established by the data. The results may change under a different variable ordering or identification strategy.
+
+## 3. Bayesian estimation and MCMC
+
+I estimate a five-variable Bayesian VAR with two monthly lags. Each equation includes an intercept and two lags of all five variables, giving 11 regressors per equation.
+
+The estimation sample contains 36 monthly observations. After using the first two observations to construct the lagged variables, 34 observations enter the regression. This is a short sample relative to the number of parameters, so estimating an unrestricted VAR without regularization could produce noisy or unstable estimates. Bayesian estimation helps address this problem by combining information from the data with prior assumptions about the coefficients.
+
+In the Baysian framework, the likelihood describes how the observed data could have been generated by a VAR with coefficient matrix (B) and innovation covariance matrix (\Sigma):
+
+$$
+Y \mid B,\Sigma \sim MN(XB,I_T,\Sigma)
+$$
+
+The prior represents what we assume about the parameters before observing the data. I use a Matrix-Normal Inverse-Wishart (MNIW) prior:
+
+$$
+B\mid\Sigma \sim MN(B_0,V_0,\Sigma)
+$$
+
+$$
+\Sigma\sim IW(S_0,\nu_0)
+$$
+
+The prior centers the lag coefficients at zero and shrinks longer lags more strongly. Then the intercept receives a looser prior. This is a simple **Minnesota-style shrinkage approach**, which is to say, distant lagged effects are assumed to be relatively small unless the data suggest otherwise.
+
+The posterior combines the likelihood and prior through Bayes' rule:
+
+$$
+p(B,\Sigma\mid Y)
+\propto
+p(Y\mid B,\Sigma),p(B\mid\Sigma),p(\Sigma)
+$$
+
+Rather than producing just one set of coefficients, Bayesian estimation gives a distribution of plausible parameter values. This allows uncertainty about the estimated VAR to carry through to the impulse responses.
+
+The posterior distribution combines the information in the data with the prior assumptions. Rather than relying on a single set of estimated coefficients, I use the full posterior to account for uncertainty in the VAR parameters.
+
+Since drawing directly from the joint posterior is difficult, I use **Markov Chain Monte Carlo (MCMC)**, specifically a **Gibbs sampler**. At each iteration, it alternates between drawing the covariance matrix (\Sigma) given the coefficients (B), and drawing (B) given the updated (\Sigma). Repeating this process generates draws from the joint posterior.
+
+I run four chains, discard the first 2,000 iterations as burn-in, and retain 5,000 draws per chain after thinning. Before using these draws, I check convergence with trace plots, split-(\hat R), and the effective sample size (ESS). Trace plots help identify persistent trends, split-(\hat R) compares the chains, and ESS accounts for autocorrelation. Values of split-(\hat R) close to 1 and a sufficiently large ESS suggest that the chains have mixed well.
+
+Once the chains pass these checks, I use the retained draws to calculate impulse responses. This allows me to summarize not only the median response to a monetary policy shock, but also the uncertainty around it.
+
+## Impulse responses to a contractionary monetary policy shock
+
+To trace the effects of the shock over time, I calculate impulse response functions (IRFs) using the retained posterior draws. An IRF shows how each variable responds to a one-time unexpected shock, compared with a baseline in which the shock does not occur.
+
+For each posterior draw, I use the estimated VAR coefficients and covariance matrix to construct the Cholesky impact matrix, then trace the effects of a positive monetary policy shock over 24 months. I repeat this process across the retained draws and summarize the responses using their posterior medians and 95% credible intervals. This carries uncertainty about the model parameters into the IRF results.
+
+![Figure 2](fig2.png){width="1000px"}
+
+As shown in Figure 2, **the federal funds rate rises by about 0.6 percentage points on impact, then gradually moves back toward zero. The 10-year Treasury yield also increases initially, by about 0.2 percentage points, before declining**. These responses suggest that an unexpected tightening pushes both short-term and long-term interest rates higher, although the size of the shock is determined by the model rather than representing a specific FOMC rate increase.
+
+**Inflation begins to fall after the shock. Its median response reaches roughly 0.4 percentage points below baseline in the first month, then gradually returns toward zero**. This is consistent with the usual monetary transmission mechanism——higher interest rates make borrowing more expensive, slowing demand and easing price pressures. However, the credible intervals are wide, so the estimated decline should be interpreted with caution.
+
+Industrial production growth shows a small negative response in the first few months, but it quickly moves back toward zero. Its credible interval is wide and includes zero, providing little evidence of a clear response in this model. Unemployment shows a small positive median response, peaking at around 0.03 percentage points before fading. Its credible interval also includes zero, so the estimated increase is uncertain.
+
+One feature of the figure follows directly from the Cholesky ordering. Inflation, industrial production growth, and unemployment have zero responses on impact because the identification scheme doesn‘t allow them to respond within the same month to a policy shock, which means their responses only begin in subsequent months.
+
+**So far, we can conclude that, the estimated responses are consistent with a short-run disinflationary effect of an unexpected monetary tightening. However, the evidence is less precise for industrial production growth and unemployment**. A natural next step would be to test alternative lag lengths, prior strengths, and variable orderings. A historical decomposition or an external measure of monetary policy surprises would also be useful for studying how much of the actual 2022–2023 economic experience can be attributed to monetary policy shocks.
