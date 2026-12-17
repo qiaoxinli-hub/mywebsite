@@ -48,7 +48,7 @@ The unemployment rate fell from about 6.4% in early 2021 to around 3.5% by 2022,
 
 Overall, the figure shows how these variables evolved during the tightening cycle, but it didn't tell us whether their movements were caused by Fed rate increases or by other economic forces. To separate these effects and trace the dynamic impact of a monetary policy shock, I turn to a structural VAR model.
 
-## From a reduced-form VAR to a structural shock
+## 3. From a reduced-form VAR to a structural shock
 
 A vector autoregression (VAR) is useful here because these variables influence one another over time. For example, inflation can affect the Fed's policy decisions, interest rates can affect production and hiring, and changes in economic activity can feed back into inflation. A VAR captures these interactions by letting each variable depend on its own past values and the past values of all the other variables.
 
@@ -91,7 +91,7 @@ The shock is normalized to have a variance of one. Its initial impact on the fed
 
 These restrictions provide a clear baseline for the analysis, but they are assumptions rather than facts established by the data. The results may change under a different variable ordering or identification strategy.
 
-## 3. Bayesian estimation and MCMC
+## 4. Bayesian estimation and MCMC
 
 I estimate a five-variable Bayesian VAR with two monthly lags. Each equation includes an intercept and two lags of all five variables, giving 11 regressors per equation.
 
@@ -129,24 +129,38 @@ The posterior distribution combines the information in the data with the prior a
 
 Since drawing directly from the joint posterior is difficult, I use **Markov Chain Monte Carlo (MCMC)**, specifically a **Gibbs sampler**. At each iteration, it alternates between drawing the covariance matrix (\Sigma) given the coefficients (B), and drawing (B) given the updated (\Sigma). Repeating this process generates draws from the joint posterior.
 
-I run four chains, discard the first 2,000 iterations as burn-in, and retain 5,000 draws per chain after thinning. Before using these draws, I check convergence with trace plots, split-(\hat R), and the effective sample size (ESS). Trace plots help identify persistent trends, split-(\hat R) compares the chains, and ESS accounts for autocorrelation. Values of split-(\hat R) close to 1 and a sufficiently large ESS suggest that the chains have mixed well.
 
-Once the chains pass these checks, I use the retained draws to calculate impulse responses. This allows me to summarize not only the median response to a monetary policy shock, but also the uncertainty around it.
+I run four chains, discard the first 2,000 iterations as burn-in, and retain 5,000 draws per chain after thinning. Before using these draws, I check convergence with trace plots, split-(\hat R), and the effective sample size (ESS). Trace plots help identify persistent trends, split-(\hat R) compares the chains, and ESS accounts for autocorrelation. 
 
-## Impulse responses to a contractionary monetary policy shock
+According to the results, values of split-(\hat R) close to 1 and a sufficiently large ESS suggest that the chains have mixed well. Also, the trace plots show the four chains overlapping closely, without obvious persistent trends. Taken together,  we can assume that the chains have mixed well enough for the posterior impulse response analysis.
 
-To trace the effects of the shock over time, I calculate impulse response functions (IRFs) using the retained posterior draws. An IRF shows how each variable responds to a one-time unexpected shock, compared with a baseline in which the shock does not occur.
+| MCMC setting or diagnostic | Result |
+|---|---:|
+| Number of chains | 4 |
+| Burn-in iterations per chain | 2,000 |
+| Retained draws per chain | 5,000 |
+| Total retained draws | 20,000 |
+| Parameters checked | 70 |
+| Maximum split-\(\hat R\) | 1.00034 |
+| Minimum approximate ESS | 16,544.6 |
+| Median approximate ESS | 20,000 |
 
-For each posterior draw, I use the estimated VAR coefficients and covariance matrix to construct the Cholesky impact matrix, then trace the effects of a positive monetary policy shock over 24 months. I repeat this process across the retained draws and summarize the responses using their posterior medians and 95% credible intervals. This carries uncertainty about the model parameters into the IRF results.
+## 5. Impulse responses to a contractionary monetary policy shock
+
+An **impulse response function (IRF)** shows how each variable responds over time to a one-time unexpected shock, relative to a baseline in which the shock doesn't occur. For each retained posterior draw, I use the estimated VAR coefficients and covariance matrix to construct the Cholesky impact matrix and trace the response to a positive monetary policy shock over 24 months. I then summarize the responses across the 20,000 retained draws using the posterior median and the 2.5th and 97.5th percentiles. The shaded regions therefore represent 95% posterior credible intervals. One thing to note is that since **inflation** and **industrial production** are annualized monthly log changes, their responses are in annualized percentage-point units. Meanwhile, responses of **unemployment**, **federal funds rate**, and **10-year Treasury yield** are in percentage points.
 
 ![Figure 2](fig2.png){width="1000px"}
 
-As shown in Figure 2, **the federal funds rate rises by about 0.6 percentage points on impact, then gradually moves back toward zero. The 10-year Treasury yield also increases initially, by about 0.2 percentage points, before declining**. These responses suggest that an unexpected tightening pushes both short-term and long-term interest rates higher, although the size of the shock is determined by the model rather than representing a specific FOMC rate increase.
+As shown in Figure 2, **the federal funds rate rises by about 0.6 percentage points on impact, then gradually moves back toward zero. The 10-year Treasury yield also increases initially, by about 0.2 percentage points, before declining**. These responses suggest that an unexpected tightening pushes both short-term and long-term interest rates higher.
 
-**Inflation begins to fall after the shock. Its median response reaches roughly 0.4 percentage points below baseline in the first month, then gradually returns toward zero**. This is consistent with the usual monetary transmission mechanism——higher interest rates make borrowing more expensive, slowing demand and easing price pressures. However, the credible intervals are wide, so the estimated decline should be interpreted with caution.
+**Inflation begins to fall after the shock. Its median response reaches roughly 0.4 percentage points below baseline in the first month, then gradually returns toward zero**. This is consistent with the usual monetary transmission mechanism. That is to say higher interest rates usually make borrowing more expensive, slowing demand and easing price pressures.
 
-Industrial production growth shows a small negative response in the first few months, but it quickly moves back toward zero. Its credible interval is wide and includes zero, providing little evidence of a clear response in this model. Unemployment shows a small positive median response, peaking at around 0.03 percentage points before fading. Its credible interval also includes zero, so the estimated increase is uncertain.
+**Industrial production growth shows a small negative response in the first few months, but it quickly moves back toward zero.** Its credible interval is wide and includes zero, providing little evidence of a clear response in this model. **Unemployment shows a small positive median response, peaking at around 0.03 percentage points before fading.** Its credible interval also includes zero, so the estimated increase is uncertain.
 
-One feature of the figure follows directly from the Cholesky ordering. Inflation, industrial production growth, and unemployment have zero responses on impact because the identification scheme doesn‘t allow them to respond within the same month to a policy shock, which means their responses only begin in subsequent months.
+**The zero impact responses of inflation, industrial production growth, and unemployment follow directly from the Cholesky ordering.** The identification scheme doesn‘t allow these three variables to respond within the same month to the policy shock, so their responses begin only in subsequent months. This is an imposed timing restriction, not a result independently discovered by the data.
 
-**So far, we can conclude that, the estimated responses are consistent with a short-run disinflationary effect of an unexpected monetary tightening. However, the evidence is less precise for industrial production growth and unemployment**. A natural next step would be to test alternative lag lengths, prior strengths, and variable orderings. A historical decomposition or an external measure of monetary policy surprises would also be useful for studying how much of the actual 2022–2023 economic experience can be attributed to monetary policy shocks.
+## 6. Takeaways
+
+**So far, we can conclude that, the estimated responses are consistent with a short-run disinflationary effect of an unexpected monetary tightening. However, the evidence is less precise for industrial production growth and unemployment**. 
+
+A natural next step would be to test alternative lag lengths, prior strengths, and variable orderings. A historical decomposition or an external measure of monetary policy surprises would also be useful for studying how much of the actual 2022–2023 economic experience can be attributed to monetary policy shocks.
